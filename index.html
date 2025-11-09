@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pelocal — Real-Time Speech to Text (Hinglish)</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      padding: 20px; 
+      background: #f7f7f7;
+    }
+    h2 { margin-bottom: 20px; }
+    .controls { margin-bottom: 15px; }
+    button {
+      background: #007bff; 
+      color: #fff; 
+      border: none;
+      padding: 12px 18px; 
+      border-radius: 6px; 
+      font-size: 15px;
+      cursor: pointer; 
+      margin-right: 10px;
+    }
+    #stop { background: #dc3545; }
+    #copy, #download { background: #198754; }
+    #text { 
+      width: 100%; 
+      min-height: 250px; 
+      background: #fff;
+      border: 1.8px solid #444; 
+      padding: 12px;
+      border-radius: 8px; 
+      font-size: 18px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🎙️ Pelocal — Real-Time Speech to Text (Hinglish)</h2>
+
+<div class="controls">
+  <button id="start">Start</button>
+  <button id="stop">Stop</button>
+  <button id="copy">Copy Text</button>
+  <button id="download">Download</button>
+</div>
+
+<div id="text">Your speech will appear here...</div>
+
+<script>
+  window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = true;
+  recognition.continuous = true;
+
+  const textDiv = document.getElementById("text");
+
+  recognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    textDiv.innerText = transcript;
+  };
+
+  document.getElementById("start").onclick = () => recognition.start();
+  document.getElementById("stop").onclick = () => recognition.stop();
+
+  document.getElementById("copy").onclick = () => {
+    navigator.clipboard.writeText(textDiv.innerText);
+    alert("Copied to clipboard ✅");
+  };
+
+  document.getElementById("download").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([textDiv.innerText], { type: "text/plain" }));
+    a.download = "transcript.txt";
+    a.click();
+  };
+</script>
+
+</body>
+</html>
